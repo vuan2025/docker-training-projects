@@ -21,10 +21,10 @@ RUN curl -fsSL "https://wordpress.org/wordpress-${WORDPRESS_VERSION}.tar.gz" \
  && chown -R www-data:www-data /var/www/html
 
 # Create the WordPress database and its user
-RUN service mariadb start
-RUN mariadb -e "CREATE DATABASE wordpress; \
-      CREATE USER 'wordpress'@'localhost' IDENTIFIED BY 'secretpw'; \
-      GRANT ALL ON wordpress.* TO 'wordpress'@'localhost';"
+RUN service mariadb start && \
+      mariadb -e "CREATE DATABASE wordpress; \
+            CREATE USER 'wordpress'@'localhost' IDENTIFIED BY 'secretpw'; \
+            GRANT ALL ON wordpress.* TO 'wordpress'@'localhost';"
 
 COPY wp-config.php /var/www/html/
 COPY supervisord.conf /etc/supervisor/conf.d/
