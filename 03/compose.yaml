@@ -1,0 +1,45 @@
+services:
+  wordpress03-db:
+    image: mysql:9.7.4.1
+    deploy:
+      replicas: 1
+    networks:
+      - wordpress03
+    volumes:
+      - wordpress03-db:/var/lib/mysql
+    environment:
+      - MYSQL_DATABASE=${DB_NAME}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=$DB_PASSWORD
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  wordpress03:
+    image: wordpress:php8.6
+    depends_on:
+      wordpress03-db:
+        condition: service_healthy
+        restart: true
+
+    deploy:
+      replicas: 1
+    networks:
+      - wordpress03
+    ports:
+      - target: 80
+        published: 8003
+    environment:
+      - WORDPRESS_DB_HOST=${MYSQL_HOST}
+      - WORDPRESS_DB_USER=${DB_USER}
+      - WORDPRESS_DB_PASSWORD=${DB_PASSWORD}
+      - WORDPRESS_DB_NAME=${DB_NAME}
+
+networks:
+  wordpress03:
+volumes:
+  wordpress03-db:
